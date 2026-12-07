@@ -8,7 +8,6 @@
     :root {
       --cern-blue: #0033a0;
       --cern-dark: #091e42;
-      --accent: #0ea5e9;
       --bg: #f4f7fb;
       --card: #ffffff;
       --text: #0f172a;
@@ -160,12 +159,28 @@
       background: var(--card);
       border: 1px solid var(--border);
       border-radius: var(--radius);
-      padding: 1.15rem;
+      overflow: hidden;
       box-shadow: var(--shadow);
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      gap: 0.8rem;
+    }
+
+    .team-cover {
+      width: 100%;
+      height: 155px;
+      object-fit: cover;
+      display: block;
+      background: #e2e8f0;
+    }
+
+    .team-body {
+      padding: 1.05rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 0.75rem;
+      flex: 1;
     }
 
     .team-head {
@@ -189,11 +204,11 @@
     .st-review { background: var(--rev-bg); color: var(--rev-text); }
     .st-draft { background: var(--draft-bg); color: var(--draft-text); }
 
-    .team-topic { font-size: 0.9rem; color: var(--muted); }
+    .team-topic { font-size: 0.89rem; color: var(--muted); }
 
-    .team-meta { font-size: 0.84rem; display: flex; flex-direction: column; gap: 0.25rem; }
+    .team-meta { font-size: 0.83rem; display: flex; flex-direction: column; gap: 0.25rem; }
 
-    .team-actions { display: flex; gap: 0.5rem; margin-top: 0.25rem; }
+    .team-actions { display: flex; gap: 0.5rem; margin-top: 0.2rem; }
 
     .btn-sm {
       border: 1px solid var(--border);
@@ -235,15 +250,33 @@
       border-bottom: 1px solid var(--border);
     }
 
-    .guide-item, .event-item {
-      padding: 0.65rem 0;
+    .event-item {
+      display: flex;
+      gap: 0.75rem;
+      align-items: center;
+      padding: 0.7rem 0;
       border-bottom: 1px dashed var(--border);
-      font-size: 0.88rem;
+      font-size: 0.87rem;
+    }
+
+    .event-thumb {
+      width: 68px;
+      height: 52px;
+      object-fit: cover;
+      border-radius: 8px;
+      flex-shrink: 0;
+      background: #e2e8f0;
+    }
+
+    .guide-item {
+      padding: 0.55rem 0;
+      border-bottom: 1px dashed var(--border);
+      font-size: 0.87rem;
     }
 
     .guide-item:last-child, .event-item:last-child { border-bottom: none; }
 
-    .event-date { font-size: 0.78rem; color: var(--cern-blue); font-weight: 700; }
+    .event-date { font-size: 0.77rem; color: var(--cern-blue); font-weight: 700; margin-top: 0.15rem; }
 
     /* Modal */
     .backdrop {
@@ -360,6 +393,10 @@
           <input type="number" id="teamMembers" min="5" max="15" value="6" required />
         </div>
         <div class="field">
+          <label for="teamImage">مسار صورة الفريق (اختياري — داخل assets/images/)</label>
+          <input type="text" id="teamImage" placeholder="مثال: assets/images/team-maghreb.jpg" />
+        </div>
+        <div class="field">
           <label for="teamTopic">ملخص الفكرة العلمية</label>
           <textarea id="teamTopic" rows="2" required placeholder="مثال: دراسة تشتت الجسيمات في كواشف متعددة الطبقات..."></textarea>
         </div>
@@ -372,6 +409,30 @@
   </div>
 
   <script>
+    // صورة افتراضية آمنة (SVG) تعمل محلياً وعبر الإنترنت دون الاعتماد على روابط خارجية
+    const FALLBACK_IMAGE =
+      "data:image/svg+xml;utf8," +
+      encodeURIComponent(`
+        <svg xmlns="http://www.w3.org/2000/svg" width="600" height="340" viewBox="0 0 600 340">
+          <defs>
+            <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#091e42"/>
+              <stop offset="100%" stop-color="#0033a0"/>
+            </linearGradient>
+          </defs>
+          <rect width="600" height="340" fill="url(#g)"/>
+          <circle cx="300" cy="145" r="56" fill="none" stroke="#7dd3fc" stroke-width="3" stroke-dasharray="8 6"/>
+          <ellipse cx="300" cy="145" rx="95" ry="34" fill="none" stroke="#38bdf8" stroke-width="2.5" transform="rotate(-22 300 145)"/>
+          <ellipse cx="300" cy="145" rx="95" ry="34" fill="none" stroke="#38bdf8" stroke-width="2.5" transform="rotate(22 300 145)"/>
+          <circle cx="300" cy="145" r="10" fill="#f8fafc"/>
+          <text x="300" y="255" text-anchor="middle" fill="#e2e8f0" font-family="Tahoma, Arial, sans-serif" font-size="20" font-weight="bold">BL4S North Africa Hub</text>
+        </svg>
+      `);
+
+    function safeImageSrc(src) {
+      return src && src.trim() ? src.trim() : FALLBACK_IMAGE;
+    }
+
     const stageMap = {
       draft: { label: "إعداد الفكرة", cls: "st-draft", next: "review" },
       review: { label: "قيد المراجعة العلمية", cls: "st-review", next: "ready" },
@@ -388,6 +449,7 @@
         country: "المغرب",
         coach: "أ. سمية الإدريسي",
         members: 7,
+        image: "assets/images/team-atlas.jpg",
         topic: "قياس كفاءة كواشف التلألؤ مع حزم الجسيمات المختلفة.",
         stage: "review",
         note: "ملاحظة المنسق: توضيح خطوات المنهجية العلمية وجدوى التجربة."
@@ -398,6 +460,7 @@
         country: "الجزائر",
         coach: "أ. مراد بوزيدي",
         members: 6,
+        image: "assets/images/team-tassili.jpg",
         topic: "تحليل مسارات الجسيمات الثانوية ومحاكاتها عبر GEANT4.",
         stage: "ready",
         note: "ملاحظة المنسق: المسودة متماسكة؛ يُنصح بمراجعة حدود الكلمات (1000 كلمة)."
@@ -408,6 +471,7 @@
         country: "تونس",
         coach: "أ. أنيس الطرابلسي",
         members: 5,
+        image: "assets/images/team-carthage.jpg",
         topic: "استكشاف تفاعل الحزم مع مواد مستهدفة مختلفة ومقترح توعية مدرسية.",
         stage: "draft",
         note: "ملاحظة المنسق: استكمال صياغة الدافع العلمي واختيار التجهيزات."
@@ -418,6 +482,7 @@
         country: "ليبيا / موريتانيا",
         coach: "أ. سالمة المختار",
         members: 6,
+        image: "assets/images/team-sahel.jpg",
         topic: "تجربة تعليمية حول زمن الطيران (Time-of-Flight) وفهم أساسيات الكشف.",
         stage: "review",
         note: "ملاحظة المنسق: إضافة رسم توضيحي واضح لتصميم التجربة."
@@ -425,9 +490,21 @@
     ];
 
     const events = [
-      { title: "جلسة تعريفية بـ BL4S 2027 وبناء الفكرة العلمية", date: "السبت • 19 ديسمبر 2026 — 18:00 CET" },
-      { title: "ورشة المنهجية والجدوى ومحاكاة GEANT4 لفرق شمال أفريقيا", date: "السبت • 23 يناير 2027 — 18:00 CET" },
-      { title: "عيادة مراجعة المسودات والفيديو ومقترح التوعية (Outreach)", date: "السبت • 20 فبراير 2027 — 18:00 CET" }
+      {
+        title: "جلسة تعريفية بـ BL4S 2027 وبناء الفكرة العلمية",
+        date: "السبت • 19 ديسمبر 2026 — 18:00 CET",
+        image: "assets/images/workshop-1.jpg"
+      },
+      {
+        title: "ورشة المنهجية والجدوى ومحاكاة GEANT4 لفرق شمال أفريقيا",
+        date: "السبت • 23 يناير 2027 — 18:00 CET",
+        image: "assets/images/workshop-2.jpg"
+      },
+      {
+        title: "عيادة مراجعة المسودات والفيديو ومقترح التوعية (Outreach)",
+        date: "السبت • 20 فبراير 2027 — 18:00 CET",
+        image: "assets/images/workshop-3.jpg"
+      }
     ];
 
     const checklist = [
@@ -479,23 +556,31 @@
         const st = stageMap[team.stage];
         return `
           <article class="team-card">
-            <div>
-              <div class="team-head">
-                <h3 class="team-title">${team.name}</h3>
-                <span class="status ${st.cls}">${st.label}</span>
+            <img
+              class="team-cover"
+              src="${safeImageSrc(team.image)}"
+              alt="صورة فريق ${team.name}"
+              onerror="this.onerror=null; this.src=FALLBACK_IMAGE;"
+            />
+            <div class="team-body">
+              <div>
+                <div class="team-head">
+                  <h3 class="team-title">${team.name}</h3>
+                  <span class="status ${st.cls}">${st.label}</span>
+                </div>
+                <p class="team-topic">${team.topic}</p>
               </div>
-              <p class="team-topic">${team.topic}</p>
-            </div>
 
-            <div class="team-meta">
-              <span><strong>الدولة:</strong> ${team.country}</span>
-              <span><strong>المؤطر:</strong> ${team.coach} • <strong>الأعضاء:</strong> ${team.members}</span>
-              <span style="color: var(--muted); font-size: 0.8rem;">${team.note}</span>
-            </div>
+              <div class="team-meta">
+                <span><strong>الدولة:</strong> ${team.country}</span>
+                <span><strong>المؤطر:</strong> ${team.coach} • <strong>الأعضاء:</strong> ${team.members}</span>
+                <span style="color: var(--muted); font-size: 0.8rem;">${team.note}</span>
+              </div>
 
-            <div class="team-actions">
-              <button class="btn-advance" onclick="cycleStage(${team.id})">تحديث مرحلة التأطير</button>
-              <button class="btn-sm" onclick="addCoordinatorNote(${team.id})">+ ملاحظة توجيهية</button>
+              <div class="team-actions">
+                <button class="btn-advance" onclick="cycleStage(${team.id})">تحديث مرحلة التأطير</button>
+                <button class="btn-sm" onclick="addCoordinatorNote(${team.id})">+ ملاحظة توجيهية</button>
+              </div>
             </div>
           </article>
         `;
@@ -505,8 +590,16 @@
     function renderSidebar() {
       eventsList.innerHTML = events.map(ev => `
         <div class="event-item">
-          <div><strong>${ev.title}</strong></div>
-          <div class="event-date">${ev.date}</div>
+          <img
+            class="event-thumb"
+            src="${safeImageSrc(ev.image)}"
+            alt="صورة الورشة: ${ev.title}"
+            onerror="this.onerror=null; this.src=FALLBACK_IMAGE;"
+          />
+          <div>
+            <div><strong>${ev.title}</strong></div>
+            <div class="event-date">${ev.date}</div>
+          </div>
         </div>
       `).join("");
 
@@ -559,6 +652,7 @@
         country: document.getElementById("teamCountry").value,
         coach: document.getElementById("teamCoach").value.trim(),
         members: parseInt(document.getElementById("teamMembers").value, 10),
+        image: safeImageSrc(document.getElementById("teamImage").value),
         topic: document.getElementById("teamTopic").value.trim(),
         stage: "draft",
         note: "ملاحظة المنسق: تم تسجيل الفريق؛ بانتظار الجلسة الأولى لتحديد خطة العمل."
