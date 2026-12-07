@@ -1,0 +1,577 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>منصة تأطير فرق شمال أفريقيا — Beamline for Schools</title>
+  <style>
+    :root {
+      --cern-blue: #0033a0;
+      --cern-dark: #091e42;
+      --accent: #0ea5e9;
+      --bg: #f4f7fb;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #475569;
+      --border: #e2e8f0;
+      --ok-bg: #dcfce7;
+      --ok-text: #166534;
+      --rev-bg: #fef3c7;
+      --rev-text: #92400e;
+      --draft-bg: #e0f2fe;
+      --draft-text: #075985;
+      --radius: 12px;
+      --shadow: 0 4px 16px rgba(15, 23, 42, 0.06);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: system-ui, -apple-system, "Segoe UI", Tahoma, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+    }
+
+    header {
+      background: linear-gradient(135deg, var(--cern-dark), var(--cern-blue));
+      color: #fff;
+      padding: 1.4rem 1.5rem;
+    }
+
+    .header-wrap {
+      max-width: 1200px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1rem;
+    }
+
+    header h1 { font-size: 1.35rem; font-weight: 700; }
+    header p { font-size: 0.9rem; opacity: 0.9; margin-top: 0.2rem; }
+
+    .deadline-box {
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      padding: 0.55rem 0.9rem;
+      border-radius: 10px;
+      font-size: 0.85rem;
+      text-align: center;
+    }
+
+    .container {
+      max-width: 1200px;
+      margin: 1.5rem auto;
+      padding: 0 1rem 2.5rem;
+    }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 1rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .stat {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1rem 1.2rem;
+      box-shadow: var(--shadow);
+    }
+
+    .stat span { font-size: 0.85rem; color: var(--muted); }
+    .stat strong { display: block; font-size: 1.55rem; color: var(--cern-blue); margin-top: 0.2rem; }
+
+    .toolbar {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1rem;
+      margin-bottom: 1.5rem;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 0.75rem;
+      align-items: center;
+      box-shadow: var(--shadow);
+    }
+
+    .filters { display: flex; flex-wrap: wrap; gap: 0.45rem; }
+
+    .filter-btn {
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--text);
+      padding: 0.42rem 0.85rem;
+      border-radius: 999px;
+      font-size: 0.86rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .filter-btn.active {
+      background: var(--cern-blue);
+      color: #fff;
+      border-color: var(--cern-blue);
+    }
+
+    .controls { display: flex; flex-wrap: wrap; gap: 0.6rem; align-items: center; }
+
+    .search {
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0.48rem 0.75rem;
+      font-size: 0.9rem;
+      min-width: 220px;
+    }
+
+    .btn-add {
+      background: #0284c7;
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      padding: 0.52rem 1rem;
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .layout {
+      display: grid;
+      grid-template-columns: 2fr 1fr;
+      gap: 1.5rem;
+      align-items: start;
+    }
+
+    @media (max-width: 920px) {
+      .layout { grid-template-columns: 1fr; }
+    }
+
+    .teams-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 1rem;
+    }
+
+    .team-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.15rem;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 0.8rem;
+    }
+
+    .team-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 0.5rem;
+    }
+
+    .team-title { font-size: 1.05rem; font-weight: 700; }
+
+    .status {
+      font-size: 0.75rem;
+      font-weight: 700;
+      padding: 0.22rem 0.6rem;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    .st-ready { background: var(--ok-bg); color: var(--ok-text); }
+    .st-review { background: var(--rev-bg); color: var(--rev-text); }
+    .st-draft { background: var(--draft-bg); color: var(--draft-text); }
+
+    .team-topic { font-size: 0.9rem; color: var(--muted); }
+
+    .team-meta { font-size: 0.84rem; display: flex; flex-direction: column; gap: 0.25rem; }
+
+    .team-actions { display: flex; gap: 0.5rem; margin-top: 0.25rem; }
+
+    .btn-sm {
+      border: 1px solid var(--border);
+      background: #f8fafc;
+      color: var(--text);
+      border-radius: 7px;
+      padding: 0.4rem 0.65rem;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn-advance {
+      flex: 1;
+      border: none;
+      background: var(--cern-blue);
+      color: #fff;
+      border-radius: 7px;
+      padding: 0.4rem 0.65rem;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .sidebar { display: flex; flex-direction: column; gap: 1.25rem; }
+
+    .box {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.15rem;
+      box-shadow: var(--shadow);
+    }
+
+    .box h2 {
+      font-size: 1.02rem;
+      margin-bottom: 0.8rem;
+      padding-bottom: 0.5rem;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .guide-item, .event-item {
+      padding: 0.65rem 0;
+      border-bottom: 1px dashed var(--border);
+      font-size: 0.88rem;
+    }
+
+    .guide-item:last-child, .event-item:last-child { border-bottom: none; }
+
+    .event-date { font-size: 0.78rem; color: var(--cern-blue); font-weight: 700; }
+
+    /* Modal */
+    .backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.5);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+      z-index: 40;
+    }
+
+    .backdrop.open { display: flex; }
+
+    .modal {
+      background: var(--card);
+      border-radius: var(--radius);
+      padding: 1.35rem;
+      width: 100%;
+      max-width: 470px;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.2);
+    }
+
+    .modal h3 { margin-bottom: 0.9rem; font-size: 1.1rem; }
+
+    .field { margin-bottom: 0.8rem; }
+    .field label { display: block; font-size: 0.85rem; font-weight: 600; margin-bottom: 0.25rem; }
+    .field input, .field select, .field textarea {
+      width: 100%;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0.48rem 0.7rem;
+      font-size: 0.9rem;
+      font-family: inherit;
+    }
+
+    .modal-foot { display: flex; justify-content: flex-end; gap: 0.5rem; margin-top: 1rem; }
+    .btn-cancel { background: #e2e8f0; border: none; border-radius: 8px; padding: 0.48rem 0.9rem; font-weight: 600; cursor: pointer; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="header-wrap">
+      <div>
+        <h1>منصة تأطير وتوجيه فرق شمال أفريقيا — BL4S</h1>
+        <p>متابعة الفرق والمقترحات العلمية والورشات الإقليمية لمسابقة Beamline for Schools</p>
+      </div>
+      <div class="deadline-box">
+        <div><strong>آخر أجل لتقديم المقترحات:</strong></div>
+        <div>12 مارس 2027 (23:59 CET)</div>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="stats" id="stats"></section>
+
+    <section class="toolbar">
+      <div class="filters" id="countryFilters">
+        <button class="filter-btn active" data-country="all">كل دول شمال أفريقيا</button>
+        <button class="filter-btn" data-country="الجزائر">الجزائر</button>
+        <button class="filter-btn" data-country="المغرب">المغرب</button>
+        <button class="filter-btn" data-country="تونس">تونس</button>
+        <button class="filter-btn" data-country="ليبيا / موريتانيا">ليبيا / موريتانيا</button>
+      </div>
+
+      <div class="controls">
+        <input type="text" id="searchInput" class="search" placeholder="ابحث باسم الفريق أو الفكرة أو المؤطر..." />
+        <button class="btn-add" id="openModal">+ تسجيل فريق للتأطير</button>
+      </div>
+    </section>
+
+    <div class="layout">
+      <section class="teams-grid" id="teamsGrid"></section>
+
+      <aside class="sidebar">
+        <div class="box">
+          <h2>محطات التأطير واللقاءات الإقليمية</h2>
+          <div id="eventsList"></div>
+        </div>
+
+        <div class="box">
+          <h2>قائمة التحقق قبل الإرسال (Checklist)</h2>
+          <div id="checklistBox"></div>
+        </div>
+      </aside>
+    </div>
+  </main>
+
+  <div class="backdrop" id="teamModal">
+    <div class="modal">
+      <h3>إضافة فريق جديد لبرنامج التأطير</h3>
+      <form id="teamForm">
+        <div class="field">
+          <label for="teamName">اسم الفريق</label>
+          <input type="text" id="teamName" required placeholder="مثال: Maghreb Muon Hunters" />
+        </div>
+        <div class="field">
+          <label for="teamCountry">الدولة / النطاق الإقليمي</label>
+          <select id="teamCountry" required>
+            <option value="الجزائر">الجزائر</option>
+            <option value="المغرب">المغرب</option>
+            <option value="تونس">تونس</option>
+            <option value="ليبيا / موريتانيا">ليبيا / موريتانيا</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="teamCoach">المشرف / المؤطر (Coach)</label>
+          <input type="text" id="teamCoach" required placeholder="مثال: أ. كريم بن سالم" />
+        </div>
+        <div class="field">
+          <label for="teamMembers">عدد التلاميذ (الحد الأدنى 5)</label>
+          <input type="number" id="teamMembers" min="5" max="15" value="6" required />
+        </div>
+        <div class="field">
+          <label for="teamTopic">ملخص الفكرة العلمية</label>
+          <textarea id="teamTopic" rows="2" required placeholder="مثال: دراسة تشتت الجسيمات في كواشف متعددة الطبقات..."></textarea>
+        </div>
+        <div class="modal-foot">
+          <button type="button" class="btn-cancel" id="closeModal">إلغاء</button>
+          <button type="submit" class="btn-add">حفظ الفريق</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    const stageMap = {
+      draft: { label: "إعداد الفكرة", cls: "st-draft", next: "review" },
+      review: { label: "قيد المراجعة العلمية", cls: "st-review", next: "ready" },
+      ready: { label: "جاهز للمقترح النهائي", cls: "st-ready", next: "draft" }
+    };
+
+    let selectedCountry = "all";
+    let searchTerm = "";
+
+    let teams = [
+      {
+        id: 1,
+        name: "Atlas Beam Pioneers",
+        country: "المغرب",
+        coach: "أ. سمية الإدريسي",
+        members: 7,
+        topic: "قياس كفاءة كواشف التلألؤ مع حزم الجسيمات المختلفة.",
+        stage: "review",
+        note: "ملاحظة المنسق: توضيح خطوات المنهجية العلمية وجدوى التجربة."
+      },
+      {
+        id: 2,
+        name: "Tassili Particle Lab",
+        country: "الجزائر",
+        coach: "أ. مراد بوزيدي",
+        members: 6,
+        topic: "تحليل مسارات الجسيمات الثانوية ومحاكاتها عبر GEANT4.",
+        stage: "ready",
+        note: "ملاحظة المنسق: المسودة متماسكة؛ يُنصح بمراجعة حدود الكلمات (1000 كلمة)."
+      },
+      {
+        id: 3,
+        name: "Carthage Detector Squad",
+        country: "تونس",
+        coach: "أ. أنيس الطرابلسي",
+        members: 5,
+        topic: "استكشاف تفاعل الحزم مع مواد مستهدفة مختلفة ومقترح توعية مدرسية.",
+        stage: "draft",
+        note: "ملاحظة المنسق: استكمال صياغة الدافع العلمي واختيار التجهيزات."
+      },
+      {
+        id: 4,
+        name: "Sahel & Mediterranean Rays",
+        country: "ليبيا / موريتانيا",
+        coach: "أ. سالمة المختار",
+        members: 6,
+        topic: "تجربة تعليمية حول زمن الطيران (Time-of-Flight) وفهم أساسيات الكشف.",
+        stage: "review",
+        note: "ملاحظة المنسق: إضافة رسم توضيحي واضح لتصميم التجربة."
+      }
+    ];
+
+    const events = [
+      { title: "جلسة تعريفية بـ BL4S 2027 وبناء الفكرة العلمية", date: "السبت • 19 ديسمبر 2026 — 18:00 CET" },
+      { title: "ورشة المنهجية والجدوى ومحاكاة GEANT4 لفرق شمال أفريقيا", date: "السبت • 23 يناير 2027 — 18:00 CET" },
+      { title: "عيادة مراجعة المسودات والفيديو ومقترح التوعية (Outreach)", date: "السبت • 20 فبراير 2027 — 18:00 CET" }
+    ];
+
+    const checklist = [
+      "تشكيل فريق يضم 5 تلاميذ على الأقل مع مشرف بالغ (Coach).",
+      "صياغة المقترح العلمي باللغة الإنجليزية في حدود 1,000 كلمة كحد أقصى.",
+      "الالتزام بالشفافية التامة في حال الاستعانة بأدوات الذكاء الاصطناعي.",
+      "التحقق من عمر المشاركين (16 عاماً فأكثر للتمكن من السفر في حال الفوز) وموافقات الأولياء."
+    ];
+
+    const statsEl = document.getElementById("stats");
+    const teamsGrid = document.getElementById("teamsGrid");
+    const eventsList = document.getElementById("eventsList");
+    const checklistBox = document.getElementById("checklistBox");
+    const searchInput = document.getElementById("searchInput");
+    const modal = document.getElementById("teamModal");
+    const teamForm = document.getElementById("teamForm");
+
+    function renderStats() {
+      const totalTeams = teams.length;
+      const totalStudents = teams.reduce((a, b) => a + b.members, 0);
+      const readyCount = teams.filter(t => t.stage === "ready").length;
+      const reviewCount = teams.filter(t => t.stage === "review").length;
+
+      statsEl.innerHTML = `
+        <div class="stat"><span>الفرق المسجلة في التأطير</span><strong>${totalTeams}</strong></div>
+        <div class="stat"><span>إجمالي التلاميذ المنخرطين</span><strong>${totalStudents}</strong></div>
+        <div class="stat"><span>فرق قيد المراجعة العلمية</span><strong>${reviewCount}</strong></div>
+        <div class="stat"><span>فرق جاهزة للمقترح النهائي</span><strong>${readyCount}</strong></div>
+      `;
+    }
+
+    function renderTeams() {
+      const filtered = teams.filter(t => {
+        const matchCountry = selectedCountry === "all" || t.country === selectedCountry;
+        const q = searchTerm.toLowerCase();
+        const matchSearch =
+          t.name.toLowerCase().includes(q) ||
+          t.topic.toLowerCase().includes(q) ||
+          t.coach.toLowerCase().includes(q);
+        return matchCountry && matchSearch;
+      });
+
+      if (!filtered.length) {
+        teamsGrid.innerHTML = `<div class="box">لا توجد فرق مطابقة للتصفية الحالية.</div>`;
+        return;
+      }
+
+      teamsGrid.innerHTML = filtered.map(team => {
+        const st = stageMap[team.stage];
+        return `
+          <article class="team-card">
+            <div>
+              <div class="team-head">
+                <h3 class="team-title">${team.name}</h3>
+                <span class="status ${st.cls}">${st.label}</span>
+              </div>
+              <p class="team-topic">${team.topic}</p>
+            </div>
+
+            <div class="team-meta">
+              <span><strong>الدولة:</strong> ${team.country}</span>
+              <span><strong>المؤطر:</strong> ${team.coach} • <strong>الأعضاء:</strong> ${team.members}</span>
+              <span style="color: var(--muted); font-size: 0.8rem;">${team.note}</span>
+            </div>
+
+            <div class="team-actions">
+              <button class="btn-advance" onclick="cycleStage(${team.id})">تحديث مرحلة التأطير</button>
+              <button class="btn-sm" onclick="addCoordinatorNote(${team.id})">+ ملاحظة توجيهية</button>
+            </div>
+          </article>
+        `;
+      }).join("");
+    }
+
+    function renderSidebar() {
+      eventsList.innerHTML = events.map(ev => `
+        <div class="event-item">
+          <div><strong>${ev.title}</strong></div>
+          <div class="event-date">${ev.date}</div>
+        </div>
+      `).join("");
+
+      checklistBox.innerHTML = checklist.map(item => `
+        <div class="guide-item">• ${item}</div>
+      `).join("");
+    }
+
+    window.cycleStage = function(id) {
+      const t = teams.find(x => x.id === id);
+      if (!t) return;
+      t.stage = stageMap[t.stage].next;
+      renderStats();
+      renderTeams();
+    };
+
+    window.addCoordinatorNote = function(id) {
+      const t = teams.find(x => x.id === id);
+      if (!t) return;
+      const newNote = prompt("أدخل ملاحظة توجيهية للفريق:", t.note.replace("ملاحظة المنسق: ", ""));
+      if (newNote && newNote.trim()) {
+        t.note = "ملاحظة المنسق: " + newNote.trim();
+        renderTeams();
+      }
+    };
+
+    document.querySelectorAll(".filter-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".filter-btn").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        selectedCountry = btn.dataset.country;
+        renderTeams();
+      });
+    });
+
+    searchInput.addEventListener("input", e => {
+      searchTerm = e.target.value.trim();
+      renderTeams();
+    });
+
+    document.getElementById("openModal").addEventListener("click", () => modal.classList.add("open"));
+    document.getElementById("closeModal").addEventListener("click", () => modal.classList.remove("open"));
+    modal.addEventListener("click", e => { if (e.target === modal) modal.classList.remove("open"); });
+
+    teamForm.addEventListener("submit", e => {
+      e.preventDefault();
+      teams.unshift({
+        id: Date.now(),
+        name: document.getElementById("teamName").value.trim(),
+        country: document.getElementById("teamCountry").value,
+        coach: document.getElementById("teamCoach").value.trim(),
+        members: parseInt(document.getElementById("teamMembers").value, 10),
+        topic: document.getElementById("teamTopic").value.trim(),
+        stage: "draft",
+        note: "ملاحظة المنسق: تم تسجيل الفريق؛ بانتظار الجلسة الأولى لتحديد خطة العمل."
+      });
+      teamForm.reset();
+      modal.classList.remove("open");
+      renderStats();
+      renderTeams();
+    });
+
+    renderStats();
+    renderTeams();
+    renderSidebar();
+  </script>
+</body>
+</html>
